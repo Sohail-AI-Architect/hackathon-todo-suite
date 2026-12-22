@@ -22,7 +22,7 @@ flowchart LR
 | --- | --- | --- | --- |
 | [1 — Console app](phases/phase-1/) | In-memory menu-driven todo CLI | Python 3.13+, uv, pytest, ruff | 25 pytest |
 | [2 — Full-stack web](phases/phase-2/) | Multi-user task app with JWT auth | FastAPI, SQLModel, Neon, Next.js 14, Tailwind | 3 Vitest, 3 pytest |
-| [3 — AI chatbot](phases/phase-3/) | Groq agent that calls task tools; MCP server | FastAPI, Groq, MCP SDK, Next.js | 3 Vitest, auth + tool tests |
+| [3 — AI chatbot](phases/phase-3/) | Groq agent that calls 5 MCP task tools via `/api/{user_id}/chat`; `/chat` UI | FastAPI, Groq, MCP SDK, Next.js | 3 Vitest, auth + tool tests |
 | [4 — Kubernetes](phases/phase-4/) | Containers, Helm chart, probes, HPA, ingress | Docker, Helm 3, Minikube | Frontend + Helm checks |
 | [5 — Event-driven](phases/phase-5/) | Dapr pub/sub, audit/notification/recurring workers, WebSocket sync | Dapr, Redis, Neon, FastAPI, Next.js | Frontend, backend, workers, ws-sync |
 
@@ -83,6 +83,29 @@ uvicorn main:app --reload --port 8000
 `tests/test_mcp_tools.py` (phases 3–5) creates tables and writes rows, so run it
 only against a disposable Neon branch. The auth, event, worker and ws-sync tests
 need no live database.
+
+### Phase 3 — AI chat and MCP tools
+
+Phase 3 adds the Groq-powered assistant and the MCP tool layer on top of the
+Phase 2 stack:
+
+- **Set `GROQ_API_KEY` for the assistant.** In `phases/phase-3/backend/.env`,
+  set `GROQ_API_KEY` to a key from
+  [console.groq.com/keys](https://console.groq.com/keys). The chat agent uses
+  `llama-3.1-8b-instant`. Without the key, the chat endpoint responds with an
+  "AI service is not configured" message instead of creating tasks.
+- **AI chat endpoint:** `POST /api/{user_id}/chat` with
+  `Authorization: Bearer <token>` and a JSON body such as
+  `{"message": "Add a task to buy groceries"}`. Pass `"conversation_id"` to
+  continue an existing conversation; the response returns `reply` and
+  `conversation_id`. The chat page is at http://localhost:3000/chat.
+- **MCP server and tools:** `phases/phase-3/backend/mcp_server.py` defines the
+  five MCP tools in `MCP_TOOLS` — `add_task`, `list_tasks`, `complete_task`,
+  `update_task` and `delete_task` — each with a JSON input schema and per-user
+  scoping (the user comes from the JWT, never from the model). `chat_agent.py`
+  dispatches every tool call through this layer, so the LLM never touches the
+  database directly. Tool contracts:
+  [`phases/phase-3/specs/002-ai-todo-chatbot/contracts/mcp-tools.md`](phases/phase-3/specs/002-ai-todo-chatbot/contracts/mcp-tools.md).
 
 ### Phase 4–5 — Kubernetes
 

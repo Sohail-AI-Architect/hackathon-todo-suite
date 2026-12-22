@@ -2,8 +2,7 @@
 
 Adds a conversational assistant that can create, list, complete, update and
 delete tasks through tools. The LLM never touches the database directly: every
-action goes through a small, typed tool layer that is also exposed as an MCP
-server.
+action goes through the typed MCP tool layer in `mcp_server.py`.
 
 ## Features
 
@@ -44,6 +43,21 @@ npm run dev                                         # http://localhost:3000
 
 Environment variables for the frontend (`frontend/.env.local`, untracked):
 `NEON_DB_URL`, `BETTER_AUTH_SECRET`, `NEXT_PUBLIC_API_URL`.
+
+### Phase 3 specifics
+
+- **`GROQ_API_KEY`** is required in the backend `.env`; get a key at
+  <https://console.groq.com/keys>. Without it the chat endpoint returns an
+  "AI service is not configured" message.
+- **AI chat endpoint:** `POST /api/{user_id}/chat` with a bearer token and
+  `{"message": "Add a task to buy groceries", "conversation_id": null}`.
+  It returns `{"reply": ..., "conversation_id": ...}`; the UI is at
+  <http://localhost:3000/chat>.
+- **MCP server and tools:** `backend/mcp_server.py` registers five tools in
+  `MCP_TOOLS` — `add_task`, `list_tasks`, `complete_task`, `update_task`,
+  `delete_task` — with JSON input schemas and per-user scoping. The Groq agent
+  in `chat_agent.py` calls them through this layer; see
+  [`specs/002-ai-todo-chatbot/contracts/mcp-tools.md`](specs/002-ai-todo-chatbot/contracts/mcp-tools.md).
 
 ## Tests and checks
 
