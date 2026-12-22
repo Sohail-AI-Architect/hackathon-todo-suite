@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}-frontend
+  namespace: {{ .Values.namespace }}
+  labels:
+    app: todo-frontend
+    app.kubernetes.io/name: {{ .Chart.Name }}
+spec:
+  type: {{ .Values.service.frontend.type }}
+  selector:
+    app: todo-frontend
+  ports:
+    - port: {{ .Values.service.frontend.port }}
+      targetPort: http

@@ -1,0 +1,37 @@
+# Production-like environment overrides for todo-app
+# Usage: helm upgrade --install todo-app ./helm/todo-app -n todo-app --create-namespace \
+#          -f helm/todo-app/values-prod.yaml -f helm/todo-app/values-local.yaml
+# NOTE: Real secrets MUST be supplied in values-local.yaml or --set; never commit them here.
+
+config:
+  logLevel: "info"
+
+backend:
+  replicas: 3
+  resources:
+    requests:
+      cpu: 250m
+      memory: 256Mi
+    limits:
+      cpu: 1000m
+      memory: 512Mi
+
+frontend:
+  replicas: 2
+
+ingress:
+  enabled: true
+  paths:
+    api: /api
+    root: /
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 6
+  targetCPUUtilizationPercentage: 70
+
+secret:
+  databaseUrl: "CHANGE_ME_PROD_DB_URL"
+  groqApiKey: "CHANGE_ME_PROD_GROQ_KEY"
+  betterAuthSecret: "CHANGE_ME_PROD_AUTH_SECRET"

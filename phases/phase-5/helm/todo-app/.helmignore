@@ -1,0 +1,8 @@
+# Patterns to ignore when building Helm chart packages
+.helmignore
+.git
+.gitignore
+*.md
+values-dev.yaml
+values-prod.yaml
+values-local.yaml

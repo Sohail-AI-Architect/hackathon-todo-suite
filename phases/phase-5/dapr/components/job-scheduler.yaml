@@ -1,0 +1,22 @@
+# job-scheduler component
+#
+# The Dapr Jobs API is a core building block served by the built-in Dapr Scheduler
+# service (dapr-scheduler-server) and does NOT require a Component CRD. This
+# component therefore backs the recurrence logic with a Redis LOCK store: the
+# recurring-worker acquires a short-lived lock before firing a due recurrence
+# so two replicas can never create a duplicate task instance (FR-014 / SC-006).
+apiVersion: dapr.io/v1alpha1
+kind: Component
+metadata:
+  name: job-scheduler
+  namespace: todo-app
+spec:
+  type: lock.redis
+  version: v1
+  metadata:
+    - name: redisHost
+      value: todo-app-redis:6379
+    - name: redisPassword
+      secretKeyRef:
+        name: todo-app-secret
+        key: REDIS_PASSWORD

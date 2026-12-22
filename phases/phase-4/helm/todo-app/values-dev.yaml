@@ -1,0 +1,37 @@
+# Development environment overrides for todo-app
+# Usage: helm upgrade --install todo-app ./helm/todo-app -n todo-app --create-namespace \
+#          -f helm/todo-app/values-dev.yaml -f helm/todo-app/values-local.yaml
+
+config:
+  logLevel: "debug"
+  corsOrigins: "http://localhost:3000"
+
+backend:
+  replicas: 2
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 256Mi
+
+frontend:
+  replicas: 1
+  apiUrl: "http://todo-app-backend:8000/api"
+  appUrl: "http://localhost:3000"
+  authUrl: "http://localhost:3000"
+
+ingress:
+  enabled: false
+
+autoscaling:
+  enabled: false
+
+secret:
+  # Supply real values at install time through an untracked values-local.yaml
+  # (see docs/LOCAL_DEPLOYMENT.md) or --set. Never commit credentials here.
+  databaseUrl: ""
+  neonDbUrl: ""
+  groqApiKey: ""
+  betterAuthSecret: ""

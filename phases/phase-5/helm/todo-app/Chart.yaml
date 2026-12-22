@@ -1,0 +1,6 @@
+apiVersion: v2
+name: todo-app
+description: Cloud Native Todo Chatbot - Phase 5 event-driven topology (FastAPI backend, Next.js frontend, ws-sync, background workers, Dapr sidecars, Redis broker)
+type: application
+version: 2.0.0
+appVersion: "v1"

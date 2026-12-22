@@ -1,0 +1,163 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+  PYTHONDONTWRITEBYTECODE: "1"
+
+jobs:
+  hygiene:
+    name: Repository hygiene
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Run hygiene checks
+        run: python scripts/ci_hygiene.py
+
+      - name: Syntax-check PowerShell scripts
+        shell: pwsh
+        run: ./scripts/check-powershell.ps1
+
+  phase-1:
+    name: Phase 1 - Python console app
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: phases/phase-1
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: Install dependencies
+        run: uv sync
+
+      - name: Lint with ruff
+        run: uv run ruff check .
+
+      - name: Run tests
+        run: uv run pytest -q
+
+  frontend:
+    name: Phase ${{ matrix.phase }} - frontend
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        phase: [2, 3, 4, 5]
+    defaults:
+      run:
+        working-directory: phases/phase-${{ matrix.phase }}/frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: phases/phase-${{ matrix.phase }}/frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Type-check
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Test
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+  backend:
+    name: Phase ${{ matrix.phase }} - backend tests
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        phase: [2, 3, 4, 5]
+    defaults:
+      run:
+        working-directory: phases/phase-${{ matrix.phase }}/backend
+    env:
+      NEON_DB_URL: postgresql://test:test@localhost:5432/test
+      BETTER_AUTH_SECRET: ci-test-secret-not-real
+      GROQ_API_KEY: test-key-not-real
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: phases/phase-${{ matrix.phase }}/backend/requirements.txt
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run tests that do not require a live database
+        run: python -m pytest tests --ignore=tests/test_mcp_tools.py -q
+
+  phase-5-workers:
+    name: Phase 5 - workers tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: phases/phase-5/workers
+    env:
+      PYTHONPATH: ${{ github.workspace }}/phases/phase-5/workers
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt pytest
+
+      - name: Run tests
+        run: python -m pytest tests -q
+
+  phase-5-ws-sync:
+    name: Phase 5 - ws-sync tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: phases/phase-5/ws-sync
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: phases/phase-5/ws-sync/requirements.txt
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run tests
+        run: python -m pytest tests -q

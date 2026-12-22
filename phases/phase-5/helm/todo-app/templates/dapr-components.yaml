@@ -1,0 +1,66 @@
+{{- if .Values.dapr.components.enabled }}
+# Dapr components (mirror of dapr/components/*.yaml, applied idempotently via helm).
+apiVersion: dapr.io/v1alpha1
+kind: Component
+metadata:
+  name: pubsub
+  namespace: {{ .Values.namespace }}
+spec:
+  type: pubsub.redis
+  version: v1
+  metadata:
+    - name: redisHost
+      value: {{ .Release.Name }}-redis:6379
+    - name: redisPassword
+      secretKeyRef:
+        name: {{ .Release.Name }}-secret
+        key: REDIS_PASSWORD
+    - name: enableTLS
+      value: "false"
+---
+apiVersion: dapr.io/v1alpha1
+kind: Component
+metadata:
+  name: statestore
+  namespace: {{ .Values.namespace }}
+spec:
+  type: state.postgresql
+  version: v1
+  metadata:
+    - name: connectionString
+      secretKeyRef:
+        name: {{ .Release.Name }}-secret
+        key: NEON_DB_URL
+    - name: schema
+      value: public
+    - name: table
+      value: dapr_state
+    - name: actorStateStore
+      value: "true"
+---
+apiVersion: dapr.io/v1alpha1
+kind: Component
+metadata:
+  name: secretstores
+  namespace: {{ .Values.namespace }}
+spec:
+  type: secretstores.kubernetes
+  version: v1
+  metadata: []
+---
+apiVersion: dapr.io/v1alpha1
+kind: Component
+metadata:
+  name: job-scheduler
+  namespace: {{ .Values.namespace }}
+spec:
+  type: lock.redis
+  version: v1
+  metadata:
+    - name: redisHost
+      value: {{ .Release.Name }}-redis:6379
+    - name: redisPassword
+      secretKeyRef:
+        name: {{ .Release.Name }}-secret
+        key: REDIS_PASSWORD
+{{- end }}

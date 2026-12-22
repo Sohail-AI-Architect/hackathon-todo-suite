@@ -1,0 +1,17 @@
+apiVersion: dapr.io/v1alpha1
+kind: Component
+metadata:
+  name: pubsub
+  namespace: todo-app
+spec:
+  type: pubsub.redis
+  version: v1
+  metadata:
+    - name: redisHost
+      value: todo-app-redis:6379
+    - name: redisPassword
+      secretKeyRef:
+        name: todo-app-secret
+        key: REDIS_PASSWORD
+    - name: enableTLS
+      value: "false"

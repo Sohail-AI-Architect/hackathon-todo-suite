@@ -1,0 +1,62 @@
+# Development environment overrides for todo-app (Phase 5 - event-driven topology)
+# Usage: helm upgrade --install todo-app ./helm/todo-app -n todo-app --create-namespace \
+#          -f helm/todo-app/values-dev.yaml -f helm/todo-app/values-local.yaml
+
+config:
+  logLevel: "debug"
+  corsOrigins: "http://localhost:3000,http://localhost:30080"
+  wsUrl: "ws://todo-app-ws-sync:8080/ws"
+  workerLogLevel: "debug"
+
+backend:
+  replicas: 2
+  resources:
+    requests:
+      cpu: 200m
+      memory: 256Mi
+    limits:
+      cpu: 1000m
+      memory: 512Mi
+
+frontend:
+  replicas: 1
+  apiUrl: "http://todo-app-backend:8000/api"
+  appUrl: "http://localhost:3000"
+  authUrl: "http://localhost:3000"
+  wsUrl: "ws://todo-app-ws-sync:8080/ws"
+
+wsSync:
+  replicas: 2
+  port: 8080
+
+audit:
+  replicas: 2
+
+notification:
+  replicas: 2
+
+recurring:
+  replicas: 2
+
+redis:
+  port: 6379
+
+dapr:
+  components:
+    # Components are applied from ./dapr/components/ (pipeline Step 3); the chart
+    # copy stays available (values.yaml default true) for self-contained installs.
+    enabled: false
+
+ingress:
+  enabled: false
+
+autoscaling:
+  enabled: false
+
+secret:
+  # Supply real values at install time through an untracked values-local.yaml
+  # (see docs/LOCAL_DEPLOYMENT.md) or --set. Never commit credentials here.
+  databaseUrl: ""
+  neonDbUrl: ""
+  groqApiKey: ""
+  betterAuthSecret: ""

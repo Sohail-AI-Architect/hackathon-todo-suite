@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-recurring
+  namespace: {{ .Values.namespace }}
+  labels:
+    app: todo-recurring
+    app.kubernetes.io/name: {{ .Chart.Name }}
+    app.kubernetes.io/instance: {{ .Release.Name }}
+spec:
+  replicas: {{ .Values.recurring.replicas }}
+  selector:
+    matchLabels:
+      app: todo-recurring
+  template:
+    metadata:
+      labels:
+        app: todo-recurring
+      annotations:
+        dapr.io/enabled: "true"
+        dapr.io/app-id: "recurring-worker"
+        # STRICT RULE: no dapr.io/app-port - this worker exposes no Dapr-facing HTTP listener
+    spec:
+      containers:
+        - name: recurring
+          image: "{{ .Values.image.worker.repository }}:{{ .Values.image.worker.tag }}"
+          imagePullPolicy: {{ .Values.image.worker.pullPolicy }}
+          command: ["python", "-m", "recurring_worker.main"]
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Release.Name }}-secret
+                  key: DATABASE_URL
+          resources:
+            {{- toYaml .Values.recurring.resources | nindent 12 }}
