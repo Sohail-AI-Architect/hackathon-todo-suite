@@ -19,7 +19,7 @@ backend, a Next.js App Router frontend, and JWT authentication.
 | Layer | Choice |
 | --- | --- |
 | Backend | FastAPI, SQLModel, SQLAlchemy 2.1, Neon PostgreSQL (`psycopg` / `psycopg2`) |
-| Frontend | Next.js 14.2.35 (App Router), React 18, TypeScript, Tailwind CSS |
+| Frontend | Next.js 16.5.3 (App Router), React 19, TypeScript, Tailwind CSS |
 | Auth | bcryptjs + jsonwebtoken (Next.js routes), PyJWT (FastAPI) |
 | Frontend tests | Vitest, Testing Library, jsdom |
 | Backend tests | pytest, httpx |

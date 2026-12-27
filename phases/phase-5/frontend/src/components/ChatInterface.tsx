@@ -65,7 +65,7 @@ interface ChatChip {
 
 export default function ChatInterface() {
   const { t, lang } = useLang();
-  const [userId, setUserId] = useState<string | null>(null);
+  const [userId] = useState(getUserIdFromToken);
   const [messages, setMessages] = useState<ChatMessageType[]>([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -78,10 +78,6 @@ export default function ChatInterface() {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const voicePrefixRef = useRef("");
-
-  useEffect(() => {
-    setUserId(getUserIdFromToken());
-  }, []);
 
   useEffect(() => {
     return () => {
@@ -143,14 +139,13 @@ export default function ChatInterface() {
     }
   }
 
-  const refreshConversations = useCallback(async () => {
+  const refreshConversations = useCallback(() => {
     if (!userId) return;
-    try {
-      const data = await listConversations(userId);
-      setConversations(data.conversations ?? []);
-    } catch {
-      // ignore sidebar refresh errors
-    }
+    return listConversations(userId)
+      .then((data) => setConversations(data.conversations ?? []))
+      .catch(() => {
+        // Keep the existing sidebar if the refresh fails.
+      });
   }, [userId]);
 
   useEffect(() => {

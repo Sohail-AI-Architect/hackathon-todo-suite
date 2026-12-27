@@ -22,7 +22,7 @@ action goes through the typed MCP tool layer in `mcp_server.py`.
 | --- | --- |
 | Backend | FastAPI, SQLModel, Neon PostgreSQL |
 | AI | Groq SDK (`llama-3.1-8b-instant`), MCP Python SDK |
-| Frontend | Next.js 14.2.35 (App Router), React 18, TypeScript, Tailwind CSS |
+| Frontend | Next.js 16.5.3 (App Router), React 19, TypeScript, Tailwind CSS |
 | Tests | pytest, Vitest + Testing Library |
 
 ## Quick start

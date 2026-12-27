@@ -12,7 +12,9 @@ const MAX_RETRIES = 5;
  */
 export function useTaskSync(onEvent: (msg: SyncMessage) => void): void {
   const onEventRef = useRef(onEvent);
-  onEventRef.current = onEvent;
+  useEffect(() => {
+    onEventRef.current = onEvent;
+  }, [onEvent]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
