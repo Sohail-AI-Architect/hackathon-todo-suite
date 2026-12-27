@@ -1,25 +1,14 @@
 "use client";
 
-import { useEffect, useSyncExternalStore } from "react";
+import { useRequireAuth } from "@/lib/useRequireAuth";
 import { useRouter } from "next/navigation";
-import { isAuthenticated, clearToken } from "@/lib/api";
+import { clearToken } from "@/lib/api";
 import Header from "@/components/Header";
 import ChatInterface from "@/components/ChatInterface";
 
-function subscribe(onChange: () => void) {
-  window.addEventListener("storage", onChange);
-  return () => window.removeEventListener("storage", onChange);
-}
-
 export default function ChatPage() {
   const router = useRouter();
-  const signedIn = useSyncExternalStore<boolean | null>(subscribe, isAuthenticated, () => null);
-
-  useEffect(() => {
-    if (signedIn === false) {
-      router.push("/sign-in");
-    }
-  }, [router, signedIn]);
+  const signedIn = useRequireAuth();
 
   function handleLogout() {
     clearToken();

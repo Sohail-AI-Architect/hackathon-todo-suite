@@ -91,51 +91,41 @@ export default function ChatInterface() {
       recognitionRef.current?.stop();
       return;
     }
-    if (typeof window === "undefined") return;
-    const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-    if (!SR) {
+    const recognition = getSpeechRecognition();
+    if (!recognition) {
       setError(t("chat.voice-unsupported"));
       return;
     }
-
-    let recognition = recognitionRef.current;
-    if (!recognition) {
-      recognition = new SR() as SpeechRecognitionLike;
-      recognition.continuous = true;
-      recognition.interimResults = true;
-
-      recognition.onresult = (event: any) => {
-        let transcript = "";
-        for (let i = 0; i < event.results.length; i++) {
-          transcript += event.results[i][0].transcript;
-        }
-        setInput(voicePrefixRef.current + (transcript ? ` ${transcript.trim()}` : ""));
-      };
-      recognition.onerror = (event: any) => {
-        setListening(false);
-        if (event.error === "not-allowed" || event.error === "service-not-allowed") {
-          setError(t("chat.voice-denied"));
-        } else if (event.error !== "aborted" && event.error !== "no-speech") {
-          setError(t("chat.voice-error"));
-        }
-      };
-      recognition.onend = () => {
-        setListening(false);
-      };
-      recognitionRef.current = recognition;
-    }
-
-    const activeRecognition = recognition as SpeechRecognitionLike;
-    activeRecognition.lang = speechLanguageFor(lang);
-    activeRecognition.continuous = true;
-    activeRecognition.interimResults = true;
+    recognition.lang = speechLanguageFor(lang);
+    recognition.continuous = true;
+    recognition.interimResults = true;
+    recognition.onresult = (event: any) => {
+      let transcript = "";
+      for (let i = 0; i < event.results.length; i++) {
+        transcript += event.results[i][0].transcript;
+      }
+      setInput(voicePrefixRef.current + (transcript ? ` ${transcript.trim()}` : ""));
+    };
+    recognition.onerror = (event: any) => {
+      setListening(false);
+      if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+        setError(t("chat.voice-denied"));
+      } else if (event.error !== "aborted" && event.error !== "no-speech") {
+        setError(t("chat.voice-error"));
+      }
+    };
+    recognition.onend = () => {
+      setListening(false);
+    };
+    recognitionRef.current = recognition;
     voicePrefixRef.current = input;
     setListening(true);
     setError("");
     try {
-      activeRecognition.start();
+      recognition.start();
     } catch {
-      // already started in some browsers; ignore
+      setListening(false);
+      setError(t("chat.voice-error"));
     }
   }
 
