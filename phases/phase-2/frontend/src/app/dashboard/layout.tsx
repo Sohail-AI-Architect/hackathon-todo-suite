@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useRequireAuth } from "@/lib/useRequireAuth";
 import { useRouter } from "next/navigation";
-import { isAuthenticated, clearToken } from "@/lib/api";
+import { clearToken } from "@/lib/api";
 import Header from "@/components/Header";
 
 export default function DashboardLayout({
@@ -11,16 +11,9 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   const router = useRouter();
-  const [mounted, setMounted] = useState(false);
+  const signedIn = useRequireAuth();
 
-  useEffect(() => {
-    setMounted(true);
-    if (!isAuthenticated()) {
-      router.push("/sign-in");
-    }
-  }, [router]);
-
-  if (!mounted || !isAuthenticated()) {
+  if (!signedIn) {
     return null;
   }
 

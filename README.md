@@ -21,7 +21,7 @@ flowchart LR
 | Phase | What it adds | Stack | Tests |
 | --- | --- | --- | --- |
 | [1 — Console app](phases/phase-1/) | In-memory menu-driven todo CLI | Python 3.13+, uv, pytest, ruff | 25 pytest |
-| [2 — Full-stack web](phases/phase-2/) | Multi-user task app with JWT auth | FastAPI, SQLModel, Neon, Next.js 14, Tailwind | 3 Vitest, 3 pytest |
+| [2 — Full-stack web](phases/phase-2/) | Multi-user task app with JWT auth | FastAPI, SQLModel, Neon, Next.js 16.5.3, Tailwind | 3 Vitest, 3 pytest |
 | [3 — AI chatbot](phases/phase-3/) | Groq agent that calls 5 MCP task tools via `/api/{user_id}/chat`; `/chat` UI | FastAPI, Groq, MCP SDK, Next.js | 3 Vitest, auth + tool tests |
 | [4 — Kubernetes](phases/phase-4/) | Containers, Helm chart, probes, HPA, ingress | Docker, Helm 3, Minikube | Frontend + Helm checks |
 | [5 — Event-driven](phases/phase-5/) | Dapr pub/sub, audit/notification/recurring workers, WebSocket sync | Dapr, Redis, Neon, FastAPI, Next.js | Frontend, backend, workers, ws-sync |

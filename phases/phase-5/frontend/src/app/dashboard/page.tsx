@@ -44,16 +44,14 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const fetchTasks = useCallback(async () => {
-    try {
-      const res = await api.get<{ tasks: Task[] }>("/api/tasks");
-      setTasks(res.tasks ?? []);
-      setError("");
-    } catch {
-      setError(t("dashboard.error"));
-    } finally {
-      setLoading(false);
-    }
+  const fetchTasks = useCallback(() => {
+    return api.get<{ tasks: Task[] }>("/api/tasks")
+      .then((res) => {
+        setTasks(res.tasks ?? []);
+        setError("");
+      })
+      .catch(() => setError(t("dashboard.error")))
+      .finally(() => setLoading(false));
   }, [t]);
 
   useEffect(() => { fetchTasks(); }, [fetchTasks]);

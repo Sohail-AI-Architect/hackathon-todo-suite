@@ -1,28 +1,21 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useRequireAuth } from "@/lib/useRequireAuth";
 import { useRouter } from "next/navigation";
-import { isAuthenticated, clearToken } from "@/lib/api";
+import { clearToken } from "@/lib/api";
 import Header from "@/components/Header";
 import ChatInterface from "@/components/ChatInterface";
 
 export default function ChatPage() {
   const router = useRouter();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-    if (!isAuthenticated()) {
-      router.push("/sign-in");
-    }
-  }, [router]);
+  const signedIn = useRequireAuth();
 
   function handleLogout() {
     clearToken();
     router.push("/sign-in");
   }
 
-  if (!mounted) return null;
+  if (!signedIn) return null;
 
   return (
     <main className="flex min-h-screen flex-col bg-dark-bg">
