@@ -8,6 +8,12 @@ the hackathon todo project into a single, tested, CI-verified codebase. Each
 phase is a self-contained step in an evolution from a Python console app to an
 event-driven, AI-powered platform on Kubernetes.
 
+## What to try
+
+Compare the phase folders to see where persistence, authentication, conversational tools and deployment infrastructure enter the design.
+
+[Inspect CI runs](https://github.com/Sohail-AI-Architect/hackathon-todo-suite/actions)
+
 ## The journey
 
 ```mermaid
